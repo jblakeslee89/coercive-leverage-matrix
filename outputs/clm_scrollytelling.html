@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coercive Leverage Matrix</title>
+<script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', 'Times New Roman', serif; color: #1a1a2e; background: #fff; }
+
+  /* Scrollytelling layout */
+  .scroll-container { position: relative; }
+  .scroll-text { width: 42%; padding: 0 5%; position: relative; z-index: 2; }
+  .scroll-graphic { width: 55%; position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; right: 0; float: right; }
+  .step { min-height: 85vh; padding: 40vh 0; opacity: 0.15; transition: opacity 0.4s ease; }
+  .step.active { opacity: 1; }
+  .step h2 { font-size: 28px; font-weight: 400; line-height: 1.3; margin-bottom: 20px; color: #1a1a2e; }
+  .step p { font-size: 17px; line-height: 1.7; color: #495057; margin-bottom: 16px; }
+  .step .highlight { color: #b2182b; font-weight: 600; }
+  .step .highlight-us { color: #2166ac; font-weight: 600; }
+
+  /* Header */
+  .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(180deg, #f8f9fa 0%, #fff 100%); padding: 0 10%; }
+  .hero h1 { font-size: 48px; font-weight: 300; letter-spacing: -0.5px; color: #1a1a2e; margin-bottom: 16px; }
+  .hero h1 span { font-weight: 600; }
+  .hero .subtitle { font-size: 18px; color: #6c757d; max-width: 600px; line-height: 1.6; }
+  .hero .scroll-hint { margin-top: 60px; font-size: 13px; color: #adb5bd; letter-spacing: 2px; text-transform: uppercase; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  /* Graphic containers */
+  .graphic-frame { width: 90%; max-width: 700px; }
+  .graphic-frame.hidden { display: none; }
+
+  /* Final section */
+  .final-section { padding: 80px 10%; background: #f8f9fa; text-align: center; }
+  .final-section h2 { font-size: 32px; font-weight: 300; margin-bottom: 20px; }
+  .final-section p { font-size: 16px; color: #6c757d; max-width: 700px; margin: 0 auto 30px; line-height: 1.7; }
+  .final-section a { display: inline-block; padding: 14px 32px; background: #2166ac; color: #fff; text-decoration: none; border-radius: 4px; font-size: 15px; letter-spacing: 0.5px; }
+  .final-section a:hover { background: #1a5276; }
+
+  /* Footer */
+  .footer { padding: 40px; text-align: center; color: #adb5bd; font-size: 12px; }
+
+  /* Clearfix */
+  .clearfix::after { content: ''; display: table; clear: both; }
+
+  /* Quadrant chart styles */
+  .quadrant-label { position: absolute; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; opacity: 0.12; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>The Coercive <span>Leverage Matrix</span></h1>
+  <p class="subtitle">
+    A new framework for measuring how quickly economic statecraft tools
+    lose their effectiveness through use, and how they interact as a system.
+  </p>
+  <div class="scroll-hint">Scroll to begin</div>
+</div>
+
+<!-- SCROLLYTELLING -->
+<div class="scroll-container clearfix">
+
+  <!-- Sticky graphic panel -->
+  <div class="scroll-graphic">
+    <div class="graphic-frame" id="graphic-1">
+      <!-- Step 1-2: Simple tool icons -->
+      <div id="viz-tools" style="text-align:center; padding: 40px;">
+        <div style="font-size: 14px; color: #adb5bd; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 30px;">Economic Statecraft Toolkit</div>
+        <div id="tool-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 500px; margin: 0 auto;"></div>
+      </div>
+    </div>
+    <div class="graphic-frame hidden" id="graphic-2">
+      <!-- Step 3: Depreciation concept -->
+      <div id="viz-depreciation"></div>
+    </div>
+    <div class="graphic-frame hidden" id="graphic-3">
+      <!-- Step 4-5: System interactions -->
+      <div id="viz-system"></div>
+    </div>
+    <div class="graphic-frame hidden" id="graphic-4">
+      <!-- Step 6: Final quadrant chart -->
+      <div id="viz-quadrant"></div>
+    </div>
+  </div>
+
+  <!-- Text steps -->
+  <div class="scroll-text">
+
+    <div class="step" data-step="1">
+      <h2>Both the U.S. and China wield economic tools to gain strategic advantage.</h2>
+      <p>
+        The United States uses <span class="highlight-us">tariffs</span> to restrict market access,
+        <span class="highlight-us">semiconductor export controls</span> to deny advanced technology,
+        <span class="highlight-us">investment screening</span> to cut off venture capital, and
+        <span class="highlight-us">development finance</span> to build influence.
+      </p>
+      <p>
+        China uses <span class="highlight">mineral export controls</span> to leverage its dominance
+        in rare earths, gallium, and germanium;
+        the <span class="highlight">Belt and Road Initiative</span> to build infrastructure dependence;
+        and an expanding <span class="highlight">Anti-Sanctions Law</span> to deter compliance with
+        Western restrictions.
+      </p>
+    </div>
+
+    <div class="step" data-step="2">
+      <h2>We usually evaluate these tools one at a time. Did tariffs work? Did export controls slow China?</h2>
+      <p>
+        That approach misses something fundamental. Each tool draws its power from a structural
+        advantage: a chokepoint in a global network that one side controls.
+      </p>
+      <p>
+        <span class="highlight-us">Leverage</span> is the degree of that structural advantage.
+        ASML's monopoly on extreme ultraviolet lithography gives the U.S. 100% control of the
+        most advanced chipmaking equipment. China's 98% share of refined gallium gives it
+        near-total control of a critical input for semiconductors and defense systems.
+      </p>
+      <p>
+        The higher the leverage, the more powerful the tool. But leverage is not permanent.
+      </p>
+    </div>
+
+    <div class="step" data-step="3">
+      <h2>Every time you use a tool, you erode the conditions that made it effective.</h2>
+      <p>
+        This is the core finding. When China restricted rare earth exports in 2010, it triggered
+        a wave of investment in alternative mining across Australia, the U.S., and Myanmar.
+        China's share of global extraction fell from <span class="highlight">97% to 69%</span>
+        over 14 years. The tool worked in the short term but degraded its own foundation.
+      </p>
+      <p>
+        We call this <span class="highlight-us">coercive leverage depreciation</span>.
+        Every tool in this competition is a depreciating asset. The question is:
+        whose tools are depreciating faster?
+      </p>
+    </div>
+
+    <div class="step" data-step="4">
+      <h2>But the most important finding is not about individual tools. It is about how they interact.</h2>
+      <p>
+        When you deploy one tool, it changes the effectiveness of others.
+        U.S. <span class="highlight-us">chip controls</span> triggered Chinese
+        <span class="highlight">gallium and germanium restrictions</span> within one day.
+        The response lag compressed from nine months to 24 hours.
+      </p>
+      <p>
+        And the most destructive interaction is internal: U.S. <span class="highlight-us">tariffs</span>
+        push allies to hedge by signing trade deals with China, which undermines the allied coordination
+        that <span class="highlight-us">chip controls</span> and
+        <span class="highlight-us">investment screening</span> depend on.
+      </p>
+      <p>
+        The U.S. toolkit contains a contradiction that no single-tool analysis can see.
+      </p>
+    </div>
+
+    <div class="step" data-step="5">
+      <h2>The Coercive Leverage Matrix maps all of this in one framework.</h2>
+      <p>
+        Each tool is scored on four dimensions: how much structural leverage it holds,
+        how fast that leverage is depreciating, what it costs the wielder to use it,
+        and how it affects every other tool in the system.
+      </p>
+      <p>
+        The result is a competitive balance sheet that answers the question policymakers
+        actually need answered: not "do we have more tools?" but
+        "are our tools working together or against each other, and for how long?"
+      </p>
+    </div>
+
+    <div class="step" data-step="6">
+      <h2>Here is the competitive balance at a glance.</h2>
+      <p>
+        Tools in the <strong>upper left</strong> are the most durable: high leverage, appreciating
+        or slowly depreciating. Tools in the <strong>lower right</strong> are the most vulnerable:
+        low leverage, rapidly eroding.
+      </p>
+      <p>
+        The U.S. semiconductor advantage sits alone in the upper left.
+        Chinese mineral controls are high-leverage but depreciating.
+        U.S. tariffs are moderate-leverage and the most systemically destructive tool
+        in the American portfolio.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div class="final-section">
+  <h2>Explore the Full Analysis</h2>
+  <p>
+    The interactive dashboard contains detailed data on all nine tools,
+    cross-tool interactions, capital substitution analysis, mineral export cliffs,
+    semiconductor production data, and trade diversion metrics.
+  </p>
+  <a href="http://localhost:8501">Open Interactive Dashboard</a>
+</div>
+
+<div class="footer">
+  Coercive Leverage Matrix | John Blakeslee | International Economics Team | Preliminary Estimates, April 2026
+</div>
+
+<script>
+// Tool data
+const usTools = [
+  {name: 'Chip Controls', leverage: 92, depreciation: 3.6, color: '#2166ac'},
+  {name: 'OISP', leverage: 64, depreciation: 5.6, color: '#4393c3'},
+  {name: 'Tariffs', leverage: 10, depreciation: 6.7, color: '#92c5de'},
+  {name: 'DFC', leverage: 40, depreciation: -11.4, color: '#d1e5f0'},
+  {name: 'EXIM', leverage: 20, depreciation: -29.4, color: '#d1e5f0'},
+];
+
+const cnTools = [
+  {name: 'RE Controls', leverage: 69, depreciation: 2.4, color: '#b2182b'},
+  {name: 'Ga/Ge Controls', leverage: 77, depreciation: 2.0, color: '#d6604d'},
+  {name: 'BRI', leverage: 45, depreciation: 9.9, color: '#f4a582'},
+  {name: 'Anti-Sanctions', leverage: 30, depreciation: -18.9, color: '#fddbc7'},
+];
+
+// Build tool grid
+const grid = document.getElementById('tool-grid');
+function renderToolGrid(highlight) {
+  grid.innerHTML = '';
+  const allTools = [
+    {side: 'U.S.', tools: usTools, accent: '#2166ac'},
+    {side: 'China', tools: cnTools, accent: '#b2182b'},
+  ];
+  allTools.forEach(({side, tools, accent}) => {
+    const col = document.createElement('div');
+    col.innerHTML = `<div style="font-size:13px; font-weight:600; color:${accent}; margin-bottom:16px; text-transform:uppercase; letter-spacing:1px;">${side}</div>`;
+    tools.forEach(t => {
+      const opacity = (!highlight || highlight === 'all' || highlight === t.name) ? 1 : 0.2;
+      col.innerHTML += `<div style="padding:12px 16px; margin-bottom:8px; border-radius:4px; border-left:3px solid ${accent}; background:#f8f9fa; opacity:${opacity}; transition:opacity 0.5s;">
+        <div style="font-size:14px; font-weight:500;">${t.name}</div>
+        <div style="font-size:11px; color:#6c757d;">Leverage: ${t.leverage}%</div>
+      </div>`;
+    });
+    grid.appendChild(col);
+  });
+}
+renderToolGrid('all');
+
+// Depreciation chart (step 3)
+function renderDepreciation() {
+  const years = Array.from({length: 15}, (_, i) => 2010 + i);
+  const reShare = years.map(y => 97 * Math.pow(1 - 0.024, y - 2010));
+
+  Plotly.newPlot('viz-depreciation', [{
+    x: years, y: reShare, type: 'scatter', mode: 'lines+markers',
+    fill: 'tozeroy', fillcolor: 'rgba(178,24,43,0.08)',
+    line: {color: '#b2182b', width: 3}, marker: {size: 5},
+    name: 'China RE Mining Share',
+  }], {
+    title: {text: 'China Rare Earth Mining Share After 2010 Restrictions', font: {size: 16, family: 'Georgia'}},
+    xaxis: {title: 'Year'},
+    yaxis: {title: 'Global Share (%)', range: [50, 100]},
+    annotations: [{x: 2010, y: 97, text: '97%', showarrow: true, arrowhead: 0, font: {size: 12}},
+                  {x: 2024, y: 69, text: '69%', showarrow: true, arrowhead: 0, font: {size: 12}},
+                  {x: 2017, y: 75, text: 'Depreciation: 2.4%/yr', showarrow: false, font: {size: 11, color: '#b2182b'}}],
+    plot_bgcolor: '#fafafa', paper_bgcolor: '#fff', margin: {t: 60, b: 50, l: 60, r: 30},
+    font: {family: 'Georgia'},
+  }, {responsive: true, displayModeBar: false});
+}
+
+// System interaction visualization (step 4-5)
+function renderSystem() {
+  // Simple representation: nodes and arrows
+  const html = `
+    <div style="text-align:center; padding:20px;">
+      <div style="font-size:14px; color:#adb5bd; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px;">Cross-Tool Interactions</div>
+      <svg width="500" height="400" viewBox="0 0 500 400">
+        <!-- U.S. tools cluster -->
+        <text x="130" y="30" text-anchor="middle" fill="#2166ac" font-size="12" font-weight="600">UNITED STATES</text>
+        <circle cx="80" cy="80" r="30" fill="#2166ac" opacity="0.8"/>
+        <text x="80" y="84" text-anchor="middle" fill="white" font-size="9" font-weight="600">Chip</text>
+        <circle cx="180" cy="80" r="25" fill="#4393c3" opacity="0.8"/>
+        <text x="180" y="84" text-anchor="middle" fill="white" font-size="9" font-weight="600">OISP</text>
+        <circle cx="130" cy="160" r="22" fill="#92c5de" opacity="0.8"/>
+        <text x="130" y="164" text-anchor="middle" fill="white" font-size="9" font-weight="600">Tariffs</text>
+
+        <!-- China tools cluster -->
+        <text x="370" y="30" text-anchor="middle" fill="#b2182b" font-size="12" font-weight="600">CHINA</text>
+        <circle cx="350" cy="80" r="28" fill="#b2182b" opacity="0.8"/>
+        <text x="350" y="84" text-anchor="middle" fill="white" font-size="8" font-weight="600">RE Ctrl</text>
+        <circle cx="420" cy="120" r="26" fill="#d6604d" opacity="0.8"/>
+        <text x="420" y="124" text-anchor="middle" fill="white" font-size="8" font-weight="600">Ga/Ge</text>
+
+        <!-- Reinforcing arrows (green) -->
+        <defs>
+          <marker id="arrowG" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8" fill="#1a9850"/>
+          </marker>
+          <marker id="arrowR" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8" fill="#d73027"/>
+          </marker>
+        </defs>
+
+        <!-- Chip -> Ga/Ge retaliation -->
+        <line x1="110" y1="80" x2="390" y2="120" stroke="#d73027" stroke-width="2" marker-end="url(#arrowR)" opacity="0.6"/>
+        <text x="250" y="90" text-anchor="middle" fill="#d73027" font-size="9">triggers retaliation</text>
+
+        <!-- Tariffs undermine OISP -->
+        <line x1="145" y1="145" x2="175" y2="100" stroke="#d73027" stroke-width="3" marker-end="url(#arrowR)" opacity="0.8"/>
+        <text x="180" y="135" fill="#d73027" font-size="9" font-weight="600">undermines (-2)</text>
+
+        <!-- CN minerals galvanize U.S. alliances -->
+        <line x1="340" y1="100" x2="110" y2="80" stroke="#1a9850" stroke-width="2" marker-end="url(#arrowG)" opacity="0.6"/>
+        <text x="225" y="110" text-anchor="middle" fill="#1a9850" font-size="9">galvanizes alliances</text>
+
+        <!-- Key finding box -->
+        <rect x="50" y="260" width="400" height="100" rx="8" fill="#fff3cd" stroke="#ffc107" stroke-width="1"/>
+        <text x="250" y="290" text-anchor="middle" fill="#856404" font-size="12" font-weight="600">Key Finding</text>
+        <text x="250" y="310" text-anchor="middle" fill="#856404" font-size="11">U.S. tariffs are the most systemically destructive</text>
+        <text x="250" y="328" text-anchor="middle" fill="#856404" font-size="11">tool in the American portfolio.</text>
+        <text x="250" y="346" text-anchor="middle" fill="#856404" font-size="10">They undermine the tools that matter most.</text>
+      </svg>
+    </div>
+  `;
+  document.getElementById('viz-system').innerHTML = html;
+}
+
+// Final quadrant chart (step 6)
+function renderQuadrant() {
+  const all = [...usTools.map(t => ({...t, wielder: 'U.S.'})), ...cnTools.map(t => ({...t, wielder: 'China'}))];
+
+  const traces = ['U.S.', 'China'].map(w => {
+    const subset = all.filter(t => t.wielder === w);
+    return {
+      x: subset.map(t => t.depreciation),
+      y: subset.map(t => t.leverage),
+      text: subset.map(t => t.name),
+      mode: 'markers+text',
+      type: 'scatter',
+      name: w,
+      textposition: 'top center',
+      textfont: {size: 11, family: 'Georgia', color: '#333'},
+      marker: {
+        size: subset.map(t => Math.max(18, t.leverage / 3 + 10)),
+        color: w === 'U.S.' ? '#2166ac' : '#b2182b',
+        symbol: w === 'U.S.' ? 'circle' : 'diamond',
+        line: {width: 1.5, color: '#fff'},
+        opacity: 0.85,
+      },
+    };
+  });
+
+  const layout = {
+    title: {text: 'Competitive Balance: Leverage vs. Depreciation', font: {size: 18, family: 'Georgia'}},
+    xaxis: {title: {text: 'Appreciating  \u2190  Annual Rate (%)  \u2192  Depreciating', font: {size: 12}}, range: [-35, 15], zeroline: true, zerolinewidth: 2, zerolinecolor: '#999'},
+    yaxis: {title: {text: 'Leverage Magnitude (%)', font: {size: 12}}, range: [0, 100]},
+    shapes: [
+      {type: 'rect', x0: -35, x1: 0, y0: 50, y1: 100, fillcolor: 'rgba(26,152,80,0.04)', line: {width: 0}},
+      {type: 'rect', x0: 0, x1: 15, y0: 50, y1: 100, fillcolor: 'rgba(215,48,39,0.04)', line: {width: 0}},
+      {type: 'rect', x0: -35, x1: 0, y0: 0, y1: 50, fillcolor: 'rgba(200,200,200,0.03)', line: {width: 0}},
+      {type: 'rect', x0: 0, x1: 15, y0: 0, y1: 50, fillcolor: 'rgba(200,200,200,0.03)', line: {width: 0}},
+      {type: 'line', x0: 0, x1: 0, y0: 0, y1: 100, line: {color: '#999', width: 1.5}},
+      {type: 'line', x0: -35, x1: 15, y0: 50, y1: 50, line: {color: '#ddd', width: 1, dash: 'dot'}},
+    ],
+    annotations: [
+      {x: -25, y: 95, text: 'HIGH LEVERAGE<br>APPRECIATING', showarrow: false, font: {size: 10, color: '#1a9850', family: 'Georgia'}, opacity: 0.4},
+      {x: 10, y: 95, text: 'HIGH LEVERAGE<br>DEPRECIATING', showarrow: false, font: {size: 10, color: '#d73027', family: 'Georgia'}, opacity: 0.4},
+      {x: -25, y: 5, text: 'LOW LEVERAGE<br>APPRECIATING', showarrow: false, font: {size: 10, color: '#636363', family: 'Georgia'}, opacity: 0.3},
+      {x: 10, y: 5, text: 'LOW LEVERAGE<br>DEPRECIATING', showarrow: false, font: {size: 10, color: '#636363', family: 'Georgia'}, opacity: 0.3},
+    ],
+    plot_bgcolor: '#fafafa', paper_bgcolor: '#fff',
+    margin: {t: 60, b: 60, l: 60, r: 30},
+    legend: {orientation: 'h', y: 1.08, x: 0.5, xanchor: 'center', font: {size: 13, family: 'Georgia'}},
+    font: {family: 'Georgia'},
+  };
+
+  Plotly.newPlot('viz-quadrant', traces, layout, {responsive: true, displayModeBar: false});
+}
+
+// Pre-render hidden charts
+renderDepreciation();
+renderSystem();
+renderQuadrant();
+
+// Scroll observer
+const steps = document.querySelectorAll('.step');
+const graphics = {
+  1: 'graphic-1', 2: 'graphic-1',
+  3: 'graphic-2', 4: 'graphic-3', 5: 'graphic-3',
+  6: 'graphic-4',
+};
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // Activate step text
+      steps.forEach(s => s.classList.remove('active'));
+      entry.target.classList.add('active');
+
+      // Show correct graphic
+      const stepNum = entry.target.dataset.step;
+      document.querySelectorAll('.graphic-frame').forEach(g => g.classList.add('hidden'));
+      const targetGraphic = graphics[stepNum];
+      if (targetGraphic) {
+        document.getElementById(targetGraphic).classList.remove('hidden');
+      }
+
+      // Step-specific animations
+      if (stepNum === '1') renderToolGrid('all');
+      if (stepNum === '2') renderToolGrid('all');
+
+      // Resize Plotly charts when shown
+      if (stepNum === '3') Plotly.Plots.resize('viz-depreciation');
+      if (stepNum === '6') Plotly.Plots.resize('viz-quadrant');
+    }
+  });
+}, {threshold: 0.5, rootMargin: '-20% 0px -20% 0px'});
+
+steps.forEach(step => observer.observe(step));
+</script>
+</body>
+</html>

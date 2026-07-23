@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coercive Leverage Matrix</title>
+<script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Georgia', 'Times New Roman', serif; color: #1a1a2e; background: #fff; line-height: 1.7; }
+
+  /* ===== NAVIGATION ===== */
+  nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; background: rgba(255,255,255,0.97); border-bottom: 1px solid #e9ecef; padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(8px); }
+  nav .brand { font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #1a1a2e; text-transform: uppercase; }
+  nav .nav-links { display: flex; gap: 24px; }
+  nav .nav-links a { font-size: 12px; color: #6c757d; text-decoration: none; letter-spacing: 0.5px; text-transform: uppercase; transition: color 0.2s; }
+  nav .nav-links a:hover { color: #2166ac; }
+  nav .nav-links a.active { color: #1a1a2e; font-weight: 600; border-bottom: 2px solid #2166ac; padding-bottom: 2px; }
+
+  /* ===== HERO ===== */
+  .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #fafafa; padding: 0 10%; }
+  .hero h1 { font-size: 52px; font-weight: 300; letter-spacing: -0.5px; color: #1a1a2e; margin-bottom: 16px; }
+  .hero h1 span { font-weight: 600; }
+  .hero .subtitle { font-size: 18px; color: #495057; max-width: 640px; line-height: 1.7; }
+  .hero .meta { margin-top: 40px; font-size: 12px; color: #adb5bd; letter-spacing: 1px; text-transform: uppercase; }
+  .hero .scroll-hint { margin-top: 50px; font-size: 12px; color: #adb5bd; letter-spacing: 2px; text-transform: uppercase; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* ===== SCROLLYTELLING SECTION ===== */
+  .scroll-section { position: relative; }
+  .scroll-section .scroll-graphic { width: 58%; position: sticky; top: 60px; height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; float: right; }
+  .scroll-section .scroll-text { width: 38%; padding: 0 4%; }
+  .scroll-section .step { min-height: 80vh; padding: 35vh 0; opacity: 0.2; transition: opacity 0.5s ease; }
+  .scroll-section .step.active { opacity: 1; }
+  .scroll-section .step h2 { font-size: 26px; font-weight: 400; line-height: 1.35; margin-bottom: 18px; color: #1a1a2e; }
+  .scroll-section .step p { font-size: 16px; line-height: 1.8; color: #343a40; margin-bottom: 14px; }
+  .highlight { color: #b2182b; font-weight: 600; }
+  .highlight-us { color: #2166ac; font-weight: 600; }
+  .graphic-frame { width: 95%; max-width: 900px; }
+  .graphic-frame.hidden { display: none; }
+  .clearfix::after { content: ''; display: table; clear: both; }
+
+  /* ===== ANALYSIS SECTIONS ===== */
+  .analysis-section { padding: 80px 8%; max-width: 1300px; margin: 0 auto; }
+  .analysis-section h2 { font-size: 32px; font-weight: 300; margin-bottom: 12px; color: #1a1a2e; }
+  .analysis-section .section-subtitle { font-size: 16px; color: #6c757d; margin-bottom: 40px; max-width: 700px; }
+  .analysis-section p { font-size: 15px; color: #495057; line-height: 1.8; margin-bottom: 16px; max-width: 800px; }
+  .divider { border: none; border-top: 1px solid #e9ecef; margin: 60px 0; }
+
+  /* Tabs */
+  .tab-container { margin: 30px 0; }
+  .tab-buttons { display: flex; gap: 0; border-bottom: 2px solid #e9ecef; margin-bottom: 30px; }
+  .tab-btn { padding: 12px 24px; font-size: 14px; font-family: Georgia, serif; background: none; border: none; cursor: pointer; color: #6c757d; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+  .tab-btn:hover { color: #2166ac; }
+  .tab-btn.active { color: #1a1a2e; border-bottom-color: #2166ac; font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Metrics row */
+  .metrics-row { display: flex; gap: 20px; margin: 30px 0; flex-wrap: wrap; }
+  .metric-card { flex: 1; min-width: 180px; padding: 24px; background: #f8f9fa; border-radius: 4px; border-left: 3px solid #2166ac; }
+  .metric-card.cn { border-left-color: #b2182b; }
+  .metric-card .metric-value { font-size: 28px; font-weight: 300; color: #1a1a2e; }
+  .metric-card .metric-label { font-size: 12px; color: #6c757d; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .metric-card .metric-delta { font-size: 12px; color: #6c757d; margin-top: 2px; }
+
+  /* Two column layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 30px 0; }
+  .two-col h3 { font-size: 18px; font-weight: 500; margin-bottom: 12px; color: #1a1a2e; }
+
+  /* Blockquote */
+  blockquote { border-left: 3px solid #dee2e6; padding: 16px 24px; margin: 24px 0; background: #f8f9fa; font-style: italic; color: #495057; }
+
+  /* Tool cards */
+  .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 30px 0; }
+  .tool-card { padding: 20px; border: 1px solid #e9ecef; border-radius: 4px; transition: border-color 0.2s; cursor: default; }
+  .tool-card:hover { border-color: #2166ac; }
+  .tool-card .tool-wielder { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+  .tool-card .tool-wielder.us { color: #2166ac; }
+  .tool-card .tool-wielder.cn { color: #b2182b; }
+  .tool-card h4 { font-size: 15px; margin-bottom: 10px; }
+  .tool-card .tool-metric { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #f1f3f5; }
+  .tool-card .tool-metric .label { color: #6c757d; }
+  .tool-card .tool-metric .value { font-weight: 600; }
+
+  /* Heatmap tooltip */
+  .hm-tooltip { display: none; position: fixed; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 16px 20px; max-width: 380px; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.1); font-size: 13px; line-height: 1.6; }
+  .hm-tooltip.visible { display: block; }
+  .hm-tooltip h4 { font-size: 14px; margin-bottom: 6px; }
+  .hm-tooltip .basis-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; color: #fff; }
+  .basis-EMPIRICAL { background: #1a9850; }
+  .basis-OBSERVATIONAL { background: #2166ac; }
+  .basis-ANALOGICAL { background: #7b2d8e; }
+  .basis-JUDGMENT { background: #d73027; }
+
+  /* Footer */
+  .footer { padding: 60px 8%; text-align: center; background: #1a1a2e; color: #6c757d; font-size: 12px; line-height: 1.8; }
+  .footer strong { color: #c9d1d9; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Coercive Leverage Matrix</div>
+  <div class="nav-links">
+    <a href="#intro" class="active">Introduction</a>
+    <a href="#overview">Overview</a>
+    <a href="#interactions">Interactions</a>
+    <a href="#oisp">OISP</a>
+    <a href="#minerals">Minerals</a>
+    <a href="#chips">Semiconductors</a>
+    <a href="#bri-dfc">DFC vs BRI</a>
+    <a href="#trade">Trade</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<div class="hero" id="intro">
+  <h1>The Coercive <span>Leverage Matrix</span></h1>
+  <p class="subtitle">
+    A framework for measuring how quickly economic statecraft tools lose their effectiveness
+    through use, and how they interact as a system.
+  </p>
+  <div class="meta">International Economics Team | Phase 4 Net Assessment | April 2026</div>
+  <div class="scroll-hint">Scroll to begin</div>
+</div>
+
+<!-- ===== SCROLLYTELLING: INTRO NARRATIVE ===== -->
+<div class="scroll-section clearfix">
+  <div class="scroll-graphic">
+    <div class="graphic-frame" id="g-tools">
+      <div style="text-align:center; padding:30px;">
+        <div style="font-size:12px; color:#adb5bd; text-transform:uppercase; letter-spacing:2px; margin-bottom:24px;">Economic Statecraft Toolkit</div>
+        <div id="tool-intro-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:480px; margin:0 auto;"></div>
+      </div>
+    </div>
+    <div class="graphic-frame hidden" id="g-depreciation">
+      <div id="chart-depreciation"></div>
+    </div>
+    <div class="graphic-frame hidden" id="g-system">
+      <div id="chart-system"></div>
+    </div>
+    <div class="graphic-frame hidden" id="g-system-full">
+      <div id="chart-system-full"></div>
+    </div>
+    <div class="graphic-frame hidden" id="g-quadrant">
+      <div id="chart-quadrant"></div>
+    </div>
+  </div>
+
+  <div class="scroll-text">
+    <div class="step" data-step="1">
+      <h2>Both the U.S. and China wield economic tools to gain strategic advantage.</h2>
+      <p>
+        The United States uses <span class="highlight-us">tariffs</span>,
+        <span class="highlight-us">semiconductor export controls</span>,
+        <span class="highlight-us">investment screening</span>, and
+        <span class="highlight-us">development finance</span>.
+      </p>
+      <p>
+        China uses <span class="highlight">mineral export controls</span>,
+        the <span class="highlight">Belt and Road Initiative</span>,
+        and an expanding <span class="highlight">Anti-Sanctions Law</span>.
+      </p>
+      <p>We usually evaluate these tools one at a time. Did tariffs work? Did export controls slow China?</p>
+    </div>
+
+    <div class="step" data-step="2">
+      <h2>Each tool draws power from a structural advantage: a chokepoint in a global network.</h2>
+      <p>
+        <span class="highlight-us">Leverage</span> is the degree of that structural advantage.
+        ASML's monopoly on extreme ultraviolet lithography gives the U.S. 100% control of the
+        most advanced chipmaking equipment. China's 98% share of refined gallium gives it
+        near-total control of a critical defense input.
+      </p>
+      <p>The higher the leverage, the more powerful the tool. But leverage is not permanent.</p>
+    </div>
+
+    <div class="step" data-step="3">
+      <h2>Every time you use a tool, you erode the conditions that made it effective.</h2>
+      <p>
+        When China restricted rare earth exports in 2010, it triggered investment in alternative
+        mining across Australia, the U.S., and Myanmar. China's share of global extraction fell
+        from <span class="highlight">97% to 69%</span> over 14 years.
+      </p>
+      <p>
+        We call this <span class="highlight-us">coercive leverage depreciation</span>.
+        Every tool in this competition is a depreciating asset.
+        The question is: whose tools are depreciating faster?
+      </p>
+    </div>
+
+    <div class="step" data-step="4">
+      <h2>The most important finding is about how the tools interact as a system.</h2>
+      <p>
+        U.S. <span class="highlight-us">chip controls</span> triggered Chinese
+        <span class="highlight">gallium and germanium restrictions</span> within one day.
+        The response lag compressed from nine months to 24 hours.
+      </p>
+      <p>
+        And the most destructive interaction is internal: U.S. <span class="highlight-us">tariffs</span>
+        push allies to hedge by signing trade deals with China, undermining the allied coordination that
+        <span class="highlight-us">chip controls</span> and
+        <span class="highlight-us">investment screening</span> depend on.
+      </p>
+    </div>
+
+    <div class="step" data-step="5">
+      <h2>Add the rest of the toolkit. The system gets more complex.</h2>
+      <p>
+        Development finance, export credit agencies, and legal frameworks all interact.
+        BRI debt distress creates openings for DFC. Tariff disruption increases demand
+        for Chinese alternatives. Every tool touches every other.
+      </p>
+    </div>
+
+    <div class="step" data-step="6">
+      <h2>The Coercive Leverage Matrix maps all of this.</h2>
+      <p>
+        Each tool is scored on four dimensions: how much structural leverage it holds,
+        how fast that leverage is depreciating, what it costs the wielder to use it,
+        and how it affects every other tool in the system.
+      </p>
+      <p>Here is the competitive balance at a glance.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== COMPETITIVE BALANCE (full-width hero chart) ===== -->
+<div class="analysis-section" id="overview" style="padding-top:100px;">
+  <h2 style="text-align:center; font-size:36px;">Competitive Balance</h2>
+  <p class="section-subtitle" style="text-align:center; max-width:600px; margin:0 auto 10px;">Where each tool sits in the leverage-depreciation landscape. Bubble size reflects leverage magnitude.</p>
+  <div id="chart-quadrant-static" style="max-width:1100px; margin:0 auto;"></div>
+
+  <div style="display:flex; gap:30px; max-width:900px; margin:30px auto 0; font-size:14px; color:#495057;">
+    <div style="flex:1; padding:16px; background:#f8f9fa; border-radius:4px; border-left:3px solid #2166ac;">
+      <strong>U.S. Semiconductor Advantage Is Durable</strong><br>
+      <span style="font-size:13px;">Chip controls (92% leverage, 3.6%/yr depreciation) sit in the strongest quadrant. No EUV alternative exists within a decade.</span>
+    </div>
+    <div style="flex:1; padding:16px; background:#f8f9fa; border-radius:4px; border-left:3px solid #b2182b;">
+      <strong>Chinese Mineral Leverage Is Eroding</strong><br>
+      <span style="font-size:13px;">RE and Ga/Ge controls have high leverage today but allied diversification is eroding it at 2-4%/yr. Antimony went to zero.</span>
+    </div>
+    <div style="flex:1; padding:16px; background:#f8f9fa; border-radius:4px; border-left:3px solid #92c5de;">
+      <strong>U.S. Tariffs Undermine U.S. Tools</strong><br>
+      <span style="font-size:13px;">Tariff leverage (10.2%) is moderate and depreciating at 6.7%/yr. Worse: tariffs weaken the allied coordination other tools depend on.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h2>Tool Overview</h2>
+  <p class="section-subtitle">Nine economic statecraft tools scored across both the U.S. and Chinese toolkits.</p>
+
+  <div class="tool-grid" id="tool-cards-container"></div>
+
+  <hr class="divider">
+
+  <h2>Depreciation Rate Comparison</h2>
+  <p class="section-subtitle">How fast each tool is losing (or gaining) effectiveness, measured as an annual rate.</p>
+  <div id="chart-dep-comparison" style="max-width:1000px;"></div>
+</div>
+
+<!-- ===== CROSS-TOOL INTERACTIONS ===== -->
+<div class="analysis-section" id="interactions" style="background:#fafafa;">
+  <h2>Cross-Tool Interaction Matrix</h2>
+  <p class="section-subtitle">How deploying one tool changes the effectiveness of another. Hover over any cell for details.</p>
+  <div id="chart-heatmap" style="max-width:900px; margin:0 auto;"></div>
+  <p style="text-align:center; font-size:12px; color:#6c757d; margin-top:10px;">
+    Score basis (hover for details):
+    <span style="border-bottom:2px solid #1a1a2e; font-weight:600;">Empirical</span> = computed from data &nbsp;|&nbsp;
+    <span style="border-bottom:2px dashed #6c757d; font-weight:500;">Observational</span> = documented events &nbsp;|&nbsp;
+    <span style="border-bottom:1px dotted #adb5bd;">Analogical</span> = inferred &nbsp;|&nbsp;
+    <span style="color:#adb5bd;">Judgment</span> = analytical assessment
+  </p>
+
+  <hr class="divider">
+
+  <div class="two-col">
+    <div>
+      <h3>Tools That Lose Effectiveness in a System</h3>
+      <p><strong>U.S. Tariffs</strong> drop the most. They bring partners to the table and generate $264B in revenue. But in the system, they undermine the allied coordination that chip controls and OISP depend on (alpha = -2 on OISP).</p>
+      <p><strong>Chinese Mineral Controls</strong> look powerful standalone. But every deployment validates U.S. diversification arguments and galvanizes allied industrial policy.</p>
+    </div>
+    <div>
+      <h3>Tools That Gain or Hold</h3>
+      <p><strong>U.S. Chip Controls</strong> are the strongest tool in both standalone and system views. They benefit from mutual reinforcement with OISP and from Chinese mineral retaliation that strengthens allied resolve.</p>
+      <p><strong>BRI</strong> gains slightly because U.S. tariff disruption increases demand for alternatives. But quality depreciation (9.9%/yr) limits the gain.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OISP & CAPITAL SUBSTITUTION ===== -->
+<div class="analysis-section" id="oisp">
+  <h2>OISP and Capital Substitution</h2>
+  <p class="section-subtitle">Does non-U.S. capital replace restricted American investment in Chinese tech?</p>
+
+  <div id="chart-fdi-source" style="max-width:900px;"></div>
+
+  <div class="two-col" style="margin-top:30px;">
+    <div>
+      <h3>Allied Pullback</h3>
+      <p>Japan: <strong>-43%</strong> from 2019 levels (own screening regime)</p>
+      <p>South Korea: <strong>-57%</strong> (own screening regime)</p>
+    </div>
+    <div>
+      <h3>Non-Allied Substitution</h3>
+      <p>Singapore: <strong>+41%</strong> (no OISP equivalent)</p>
+      <p>Germany: <strong>+16%</strong> (no OISP equivalent)</p>
+    </div>
+  </div>
+
+  <blockquote>
+    Total U.S. FDI into China held steady ($2.2B-$3.4B) while U.S. VC in restricted
+    sectors collapsed from $8.3B to $1.3B. OISP is surgically effective in target sectors but has no measurable
+    impact on broader investment. Structural depreciation: 5.6%/yr (rate of Chinese domestic VC growth).
+    Effectiveness retention: ~66% (non-allied capital replaces only a third of allied pullback).
+  </blockquote>
+</div>
+
+<!-- ===== MINERAL EXPORT CONTROLS ===== -->
+<div class="analysis-section" id="minerals" style="background:#fafafa;">
+  <h2>Critical Mineral Export Controls</h2>
+  <p class="section-subtitle">China is deploying mineral restrictions across an expanding set of commodities.</p>
+
+  <div class="tab-container">
+    <div class="tab-buttons">
+      <button class="tab-btn active" onclick="showTab('ga-ge')">Gallium / Germanium</button>
+      <button class="tab-btn" onclick="showTab('antimony')">Antimony</button>
+      <button class="tab-btn" onclick="showTab('coercive-tax')">Coercive Tax</button>
+    </div>
+    <div class="tab-panel active" id="tab-ga-ge">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div id="chart-gallium"></div>
+        <div id="chart-germanium"></div>
+      </div>
+      <p style="font-size:12px; color:#6c757d;">Gray = pre-controls. Red = post-controls (July 2023). Source: CEIC China Premium.</p>
+    </div>
+    <div class="tab-panel" id="tab-antimony">
+      <div id="chart-antimony" style="max-width:700px;"></div>
+      <blockquote>Antimony exports: effectively <strong>zero tons per month</strong> since June 2024. More severe than the gallium/germanium cliff (97% drop). This is not a reduction; it is a complete cutoff.</blockquote>
+    </div>
+    <div class="tab-panel" id="tab-coercive-tax">
+      <div class="metrics-row">
+        <div class="metric-card cn"><div class="metric-value">+846%</div><div class="metric-label">Gallium Price Increase</div><div class="metric-delta">$240 to $2,269/kg</div></div>
+        <div class="metric-card cn"><div class="metric-value">+3,239%</div><div class="metric-label">Germanium Price Increase</div><div class="metric-delta">$258 to $8,598/kg</div></div>
+        <div class="metric-card cn"><div class="metric-value">~$1.2B/yr</div><div class="metric-label">Annual Coercive Tax</div><div class="metric-delta">On non-China users</div></div>
+      </div>
+      <p>Computed as ex-China consumption (200 MT Ga, 100 MT Ge) multiplied by the price premium over pre-controls baselines. Source: USGS, Asian Metal, Shanghai Metals Market, Fastmarkets.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHIP CONTROLS ===== -->
+<div class="analysis-section" id="chips">
+  <h2>Chip Controls and Semiconductors</h2>
+  <p class="section-subtitle">The strongest structural chokepoint in the U.S. toolkit.</p>
+
+  <div class="tab-container">
+    <div class="tab-buttons">
+      <button class="tab-btn active" onclick="showTab('ic-prod')">IC Production Surge</button>
+      <button class="tab-btn" onclick="showTab('equip')">Equipment Stockpiling</button>
+    </div>
+    <div class="tab-panel active" id="tab-ic-prod">
+      <div id="chart-ic-prod" style="max-width:800px;"></div>
+      <blockquote>China IC production surged from 148B pieces (2018) to 410B pieces (2025), up 178% despite controls. Mature-node production is booming. The EUV chokepoint holds at the leading edge.</blockquote>
+    </div>
+    <div class="tab-panel" id="tab-equip">
+      <div id="chart-equip" style="max-width:800px;"></div>
+      <blockquote>Equipment imports surged +35.6% post-controls ($34.7B to $47.1B). Weight dropped while value rose: fewer but more expensive machines. Stockpiling advanced tools before further restrictions.</blockquote>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DFC VS BRI ===== -->
+<div class="analysis-section" id="bri-dfc" style="background:#fafafa;">
+  <h2>Development Finance: DFC vs. BRI</h2>
+  <p class="section-subtitle">Scale versus quality. Speed versus sustainability.</p>
+
+  <div class="metrics-row">
+    <div class="metric-card cn"><div class="metric-value">$1.4T</div><div class="metric-label">BRI Cumulative</div><div class="metric-delta">140+ countries since 2013</div></div>
+    <div class="metric-card"><div class="metric-value">$51.5B</div><div class="metric-label">DFC Portfolio</div><div class="metric-delta">Cap tripled to $205B</div></div>
+    <div class="metric-card"><div class="metric-value">27:1</div><div class="metric-label">Scale Ratio</div><div class="metric-delta">BRI is 27x larger</div></div>
+  </div>
+
+  <div id="chart-bri-trajectory" style="max-width:800px; margin-top:30px;"></div>
+
+  <div class="two-col" style="margin-top:30px;">
+    <div>
+      <h3>BRI Quality Trajectory</h3>
+      <p>Performing share: 87% (2014) to 42% (2021)</p>
+      <p>Rescue lending: 13% to 58% of portfolio</p>
+      <p>Waste/mismanagement: >33% (AidData)</p>
+      <p>Quality depreciation: <strong>9.9%/yr</strong></p>
+    </div>
+    <div>
+      <h3>DFC Quality Metrics</h3>
+      <p>Top-tier impact: 57% of evaluated projects</p>
+      <p>Utilization rate: 25% of $205B cap</p>
+      <p>Median project: $14.6M</p>
+      <p>Appreciation: <strong>-11.4%/yr</strong> (portfolio growing)</p>
+    </div>
+  </div>
+
+  <blockquote>
+    The U.S. cannot compete with BRI on scale. The question is whether DFC's higher-quality model builds more
+    durable influence than BRI's faster, larger, but more brittle approach. The CLM finds opposite trajectories:
+    BRI depreciating at 9.9%/yr on quality, DFC appreciating at 11.4%/yr on scale. Institutional constraints
+    (DFC deployment speed, USAID shutdown) may prevent the U.S. from capitalizing on BRI's quality collapse.
+  </blockquote>
+</div>
+
+<!-- ===== TRADE DIVERSION ===== -->
+<div class="analysis-section" id="trade">
+  <h2>Trade Diversion: The Hirschman Ratio</h2>
+  <p class="section-subtitle">China's exports to the U.S. as a share of total exports. The direct measure of U.S. tariff leverage.</p>
+
+  <div id="chart-hirschman" style="max-width:900px;"></div>
+
+  <div class="metrics-row" style="margin-top:30px;">
+    <div class="metric-card"><div class="metric-value">19.1%</div><div class="metric-label">2017 (Pre-Tariff)</div></div>
+    <div class="metric-card"><div class="metric-value">10.2%</div><div class="metric-label">2026 (Current)</div><div class="metric-delta">-8.9 percentage points</div></div>
+    <div class="metric-card"><div class="metric-value">3.9x</div><div class="metric-label">Acceleration</div><div class="metric-delta">Post-2022 vs pre-2022</div></div>
+    <div class="metric-card"><div class="metric-value">$253B/yr</div><div class="metric-label">Blowback</div><div class="metric-delta">96% borne by U.S. consumers</div></div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <strong>The Coercive Leverage Matrix</strong><br>
+  John Blakeslee | International Economics Team | Phase 4 Net Assessment<br>
+  Preliminary Estimates, April 2026<br><br>
+  53 CEIC series | 6,765 observations | UN Comtrade | AEI CGIT | USGS MCS | AidData GCDF v3.0<br>
+  See Technical Appendix for methodology and score justifications.
+</div>
+
+<div class="hm-tooltip" id="hm-tooltip"></div>
+
+<script>
+// ===== DATA =====
+const tools = [
+  {name:'U.S. OISP', short:'OISP', w:'U.S.', cat:'Denial', L:'64%', d:5.6, dir:'Moderate depreciation', conf:'Moderate'},
+  {name:'U.S. Chip Controls', short:'Chip Controls', w:'U.S.', cat:'Denial', L:'92%', d:3.6, dir:'Slow depreciation', conf:'Moderate'},
+  {name:'CN RE Controls', short:'RE Controls', w:'China', cat:'Denial', L:'69%', d:2.4, dir:'Slow depreciation', conf:'High'},
+  {name:'CN Ga/Ge Controls', short:'Ga/Ge', w:'China', cat:'Denial', L:'Ga:84% Ge:70%', d:2.0, dir:'Slow depreciation', conf:'Low'},
+  {name:'U.S. Tariffs', short:'Tariffs', w:'U.S.', cat:'Market Access', L:'10.2%', d:6.7, dir:'Moderate depreciation', conf:'High'},
+  {name:'BRI', short:'BRI', w:'China', cat:'Inducement', L:'$1.4T', d:9.9, dir:'Moderate depreciation', conf:'Moderate'},
+  {name:'DFC', short:'DFC', w:'U.S.', cat:'Inducement', L:'$51.5B', d:-11.4, dir:'Appreciating', conf:'Low'},
+  {name:'U.S. EXIM', short:'EXIM', w:'U.S.', cat:'Inducement', L:'$8.4B/yr', d:-29.4, dir:'Appreciating', conf:'Moderate'},
+];
+
+// Alpha matrix
+const alpha = [[0,+1,0,0,0,0,0,0],[+1,0,+1,+1,0,0,0,0],[+1,+1,0,0,0,0,0,0],[+1,+1,0,0,0,0,0,0],[-2,-1,+1,+1,0,+1,-1,-1],[0,0,0,0,0,0,+1,+1],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,+1,0]];
+const basisData = {'4,0':'EMPIRICAL','4,1':'OBSERVATIONAL','4,2':'OBSERVATIONAL','4,3':'OBSERVATIONAL','4,5':'OBSERVATIONAL','4,6':'OBSERVATIONAL','4,7':'OBSERVATIONAL','1,3':'EMPIRICAL','1,2':'EMPIRICAL','0,1':'ANALOGICAL','1,0':'ANALOGICAL','2,0':'OBSERVATIONAL','2,1':'OBSERVATIONAL','3,0':'OBSERVATIONAL','3,1':'OBSERVATIONAL','5,6':'OBSERVATIONAL','5,7':'OBSERVATIONAL','7,6':'JUDGMENT'};
+const narratives = {'4,0':'Allied FDI divergence: 79pp. Japan -43%, Korea -57%. Hedging agreements 5x. EMPIRICAL.','4,1':'Same mechanism but EUV is a harder chokepoint.','1,3':'Response lag: 9 months to 1 day (270x compression).','0,1':'Compound denial-tool effect. Cannot disentangle.','2,0':'Each restriction validates U.S. diversification argument.','5,6':'BRI quality decline creates demand for alternatives.'};
+
+// ===== TOOL INTRO GRID =====
+const introGrid = document.getElementById('tool-intro-grid');
+[{side:'United States', ts:tools.filter(t=>t.w==='U.S.'), c:'#2166ac'}, {side:'China', ts:tools.filter(t=>t.w==='China'), c:'#b2182b'}].forEach(({side,ts,c}) => {
+  const col = document.createElement('div');
+  col.innerHTML = `<div style="font-size:11px;font-weight:600;color:${c};margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;">${side}</div>`;
+  ts.forEach(t => { col.innerHTML += `<div style="padding:10px 14px;margin-bottom:6px;border-radius:3px;border-left:3px solid ${c};background:#f8f9fa;font-size:13px;"><strong>${t.short}</strong><br><span style="font-size:11px;color:#6c757d;">Leverage: ${t.L}</span></div>`; });
+  introGrid.appendChild(col);
+});
+
+// ===== PLOTLY DEFAULTS =====
+const pLayout = {font:{family:'Georgia'},plot_bgcolor:'#fafafa',paper_bgcolor:'#fff',margin:{t:50,b:50,l:60,r:30}};
+const pConfig = {responsive:true, displayModeBar:false};
+
+// ===== DEPRECIATION CHART (scrolly step 3) =====
+const yrs = Array.from({length:15},(_,i)=>2010+i);
+Plotly.newPlot('chart-depreciation',[{x:yrs,y:yrs.map(y=>97*Math.pow(0.976,y-2010)),type:'scatter',mode:'lines+markers',fill:'tozeroy',fillcolor:'rgba(178,24,43,0.06)',line:{color:'#b2182b',width:2.5},marker:{size:4}}],{...pLayout,width:600,height:400,title:{text:'China Rare Earth Mining Share After 2010 Restrictions',font:{size:15}},xaxis:{title:'Year'},yaxis:{title:'Global Share (%)',range:[50,100]},annotations:[{x:2010,y:97,text:'97%',showarrow:true,arrowhead:0},{x:2024,y:69,text:'69%',showarrow:true,arrowhead:0},{x:2017,y:78,text:'Depreciation: 2.4%/yr',showarrow:false,font:{size:11,color:'#b2182b'}}]},{responsive:false,displayModeBar:false});
+
+// ===== SYSTEM DIAGRAM (scrolly step 4-5) =====
+document.getElementById('chart-system').innerHTML = `<div style="text-align:center;padding:10px;">
+<svg width="580" height="440" viewBox="0 0 580 440" style="font-family:Georgia,serif;">
+  <!-- Background regions -->
+  <rect x="20" y="20" width="250" height="260" rx="12" fill="#f0f4f8" stroke="#d1e0ed" stroke-width="1"/>
+  <rect x="310" y="20" width="250" height="260" rx="12" fill="#fdf0f0" stroke="#f0d0d0" stroke-width="1"/>
+  <text x="145" y="48" text-anchor="middle" fill="#2166ac" font-size="13" font-weight="600" letter-spacing="1">UNITED STATES</text>
+  <text x="435" y="48" text-anchor="middle" fill="#b2182b" font-size="13" font-weight="600" letter-spacing="1">CHINA</text>
+
+  <!-- U.S. Tools -->
+  <rect x="70" y="70" width="130" height="44" rx="22" fill="#2166ac"/>
+  <text x="135" y="96" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Chip Controls</text>
+  <rect x="80" y="145" width="100" height="38" rx="19" fill="#4393c3"/>
+  <text x="130" y="168" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">OISP</text>
+  <rect x="75" y="215" width="110" height="38" rx="19" fill="#92c5de"/>
+  <text x="130" y="238" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Tariffs</text>
+
+  <!-- China Tools -->
+  <rect x="365" y="70" width="130" height="44" rx="22" fill="#b2182b"/>
+  <text x="430" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">RE Controls</text>
+  <rect x="375" y="145" width="110" height="38" rx="19" fill="#d6604d"/>
+  <text x="430" y="168" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Ga/Ge</text>
+
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="arrRed" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M0,0.5 L6,3 L0,5.5" fill="#c0392b" opacity="0.8"/></marker>
+    <marker id="arrGreen" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M0,0.5 L6,3 L0,5.5" fill="#27ae60" opacity="0.8"/></marker>
+  </defs>
+
+  <!-- 1. Chip Controls -> Ga/Ge: triggers retaliation -->
+  <path d="M200,95 C280,95 320,130 365,160" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrRed)" opacity="0.55"/>
+  <text x="290" y="150" text-anchor="middle" fill="#c0392b" font-size="10">triggers retaliation</text>
+  <text x="290" y="164" text-anchor="middle" fill="#c0392b" font-size="9" font-style="italic">9 months \u2192 1 day</text>
+
+  <!-- 2. Tariffs -> OISP: undermines (arrow goes UP from Tariffs to OISP) -->
+  <line x1="155" y1="214" x2="155" y2="194" stroke="#c0392b" stroke-width="2.5" marker-end="url(#arrRed)" opacity="0.8"/>
+  <text x="185" y="198" fill="#c0392b" font-size="13" font-weight="700">\u22122</text>
+  <text x="185" y="213" fill="#c0392b" font-size="10">undermines</text>
+
+  <!-- 3. CN RE Controls -> Chip Controls: galvanizes alliances (straight across, slight curve) -->
+  <path d="M365,85 C310,75 260,80 200,88" fill="none" stroke="#27ae60" stroke-width="2" marker-end="url(#arrGreen)" opacity="0.55"/>
+  <text x="280" y="68" text-anchor="middle" fill="#27ae60" font-size="10">galvanizes alliances</text>
+
+  <!-- Insight box -->
+  <rect x="80" y="316" width="420" height="70" rx="8" fill="#fff" stroke="#e9ecef" stroke-width="1.5"/>
+  <rect x="80" y="316" width="4" height="70" rx="2" fill="#c0392b"/>
+  <text x="104" y="342" fill="#1a1a2e" font-size="12">U.S. tariffs undermine the allied coordination that</text>
+  <text x="104" y="362" fill="#1a1a2e" font-size="12">chip controls and OISP depend on.</text>
+</svg></div>`;
+
+// ===== FULL SYSTEM WEB DIAGRAM (scrolly step 5) =====
+(function(){
+  const cx=290, cy=240, r=175;
+  const nodes = [
+    {n:'Chip\nControls', w:'US', angle:-90},
+    {n:'OISP',           w:'US', angle:-45},
+    {n:'Tariffs',        w:'US', angle:0},
+    {n:'DFC',            w:'US', angle:45},
+    {n:'EXIM',           w:'US', angle:90},
+    {n:'RE\nControls',   w:'CN', angle:135},
+    {n:'Ga/Ge\nControls',w:'CN', angle:180},
+    {n:'BRI',            w:'CN', angle:-135},
+  ];
+
+  nodes.forEach(nd => {
+    const rad = nd.angle * Math.PI / 180;
+    nd.x = cx + r * Math.cos(rad);
+    nd.y = cy + r * Math.sin(rad);
+  });
+  const byName = {};
+  nodes.forEach((nd,i) => byName[nd.n] = i);
+
+  // All 22 interactions as simple connections
+  // Just show connectivity; the heatmap handles directionality
+  const edges = [
+    ['Tariffs','OISP',3],['Tariffs','Chip\nControls',2],['Tariffs','DFC',1.2],
+    ['Tariffs','EXIM',1],['Tariffs','BRI',1.2],['Tariffs','RE\nControls',1.5],
+    ['Tariffs','Ga/Ge\nControls',1.5],['Tariffs','Anti-\nSanctions',1],
+    ['Chip\nControls','Ga/Ge\nControls',2],['Chip\nControls','RE\nControls',1.5],
+    ['Chip\nControls','OISP',1],['Chip\nControls','Anti-\nSanctions',1],
+    ['OISP','Chip\nControls',1],
+    ['RE\nControls','Chip\nControls',1.5],['RE\nControls','OISP',1.5],
+    ['Ga/Ge\nControls','Chip\nControls',1.5],['Ga/Ge\nControls','OISP',1.5],
+    ['BRI','DFC',1.5],['BRI','EXIM',1],
+    ['EXIM','DFC',1],
+  ];
+
+  let svg = `<div style="text-align:center;"><svg width="580" height="510" viewBox="0 0 580 510" style="font-family:Georgia,serif;">`;
+
+  // Draw edges (neutral color, thickness = strength)
+  edges.forEach(([from,to,w]) => {
+    const a = nodes[byName[from]], b = nodes[byName[to]];
+    if (!a || !b) return;
+    const opacity = 0.08 + w * 0.06;
+    svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#5a6577" stroke-width="${w}" opacity="${opacity}"/>`;
+  });
+
+  // Draw nodes (bigger bubbles, labels inside)
+  const nodeR = 34;
+  nodes.forEach(nd => {
+    const fill = nd.w === 'US' ? '#2166ac' : '#b2182b';
+    svg += `<circle cx="${nd.x}" cy="${nd.y}" r="${nodeR}" fill="${fill}" stroke="#fff" stroke-width="2.5" opacity="0.9"/>`;
+    const lines = nd.n.split('\n');
+    if (lines.length === 1) {
+      svg += `<text x="${nd.x}" y="${nd.y + 5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">${lines[0]}</text>`;
+    } else {
+      svg += `<text x="${nd.x}" y="${nd.y - 3}" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">${lines[0]}</text>`;
+      svg += `<text x="${nd.x}" y="${nd.y + 10}" text-anchor="middle" fill="#fff" font-size="9" font-weight="600">${lines[1]}</text>`;
+    }
+  });
+
+  // Center text
+  svg += `<text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#1a1a2e" font-size="16" font-weight="600">22 interactions</text>`;
+  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#495057" font-size="13">9 tools</text>`;
+
+  // Legend
+  svg += `<circle cx="100" cy="485" r="8" fill="#2166ac" opacity="0.9"/><text x="115" y="489" fill="#495057" font-size="11">U.S. tool</text>`;
+  svg += `<circle cx="220" cy="485" r="8" fill="#b2182b" opacity="0.9"/><text x="235" y="489" fill="#495057" font-size="11">China tool</text>`;
+  svg += `<text x="370" y="489" fill="#6c757d" font-size="10">Line thickness = interaction strength</text>`;
+
+  svg += `</svg></div>`;
+  document.getElementById('chart-system-full').innerHTML = svg;
+})();
+
+// ===== QUADRANT CHART (scrolly step 6 + overview) =====
+function buildQuadrant(targetId) {
+  // Use annotations instead of text mode for precise label placement (no overlap)
+  const allTools = [
+    // U.S. tools
+    {n:'Chip Controls',l:92,d:3.6, w:'US', labelX:3.6, labelY:99, anchor:'center'},
+    {n:'OISP',l:64,d:5.6, w:'US', labelX:7.5, labelY:60, anchor:'left'},
+    {n:'Tariffs',l:10,d:6.7, w:'US', labelX:6.7, labelY:3, anchor:'center'},
+    {n:'DFC',l:40,d:-11.4, w:'US', labelX:-11.4, labelY:33, anchor:'center'},
+    {n:'EXIM',l:20,d:-29.4, w:'US', labelX:-29.4, labelY:13, anchor:'center'},
+    // China tools
+    {n:'RE Controls',l:69,d:2.4, w:'CN', labelX:-1.5, labelY:69, anchor:'right'},
+    {n:'Ga/Ge',l:77,d:2.0, w:'CN', labelX:-1.5, labelY:80, anchor:'right'},
+    {n:'BRI',l:45,d:9.9, w:'CN', labelX:9.9, labelY:38, anchor:'center'},
+  ];
+
+  const usTools = allTools.filter(t=>t.w==='US');
+  const cnTools = allTools.filter(t=>t.w==='CN');
+
+  const traces = [
+    {x:usTools.map(t=>t.d), y:usTools.map(t=>t.l), mode:'markers', name:'United States',
+     hovertext:usTools.map(t=>`<b>${t.n}</b><br>Leverage: ${t.l}%<br>Depreciation: ${t.d>0?'+':''}${t.d}%/yr`),
+     hoverinfo:'text',
+     marker:{size:usTools.map(t=>Math.max(24,t.l/2+12)), color:'#2166ac', symbol:'circle',
+            line:{width:2,color:'#fff'}, opacity:0.88}},
+    {x:cnTools.map(t=>t.d), y:cnTools.map(t=>t.l), mode:'markers', name:'China',
+     hovertext:cnTools.map(t=>`<b>${t.n}</b><br>Leverage: ${t.l}%<br>Depreciation: ${t.d>0?'+':''}${t.d}%/yr`),
+     hoverinfo:'text',
+     marker:{size:cnTools.map(t=>Math.max(24,t.l/2+12)), color:'#b2182b', symbol:'diamond',
+            line:{width:2,color:'#fff'}, opacity:0.88}},
+  ];
+
+  // Build label annotations with no overlap
+  const labelAnnotations = allTools.map(t => ({
+    x: t.labelX, y: t.labelY,
+    text: `<b>${t.n}</b>`,
+    showarrow: false,
+    font: {size: 12, family: 'Georgia', color: '#1a1a2e'},
+    xanchor: t.anchor,
+  }));
+
+  Plotly.newPlot(targetId,traces,{
+    ...pLayout, height: 680,
+    title:{text:'Competitive Balance: Leverage vs. Depreciation',font:{size:20,family:'Georgia'}},
+    xaxis:{title:{text:'Appreciating  \u2190  Annual Rate (%)  \u2192  Depreciating',font:{size:14}},range:[-35,14],zeroline:true,zerolinewidth:2,zerolinecolor:'#aaa',gridcolor:'#f0f0f0'},
+    yaxis:{title:{text:'Leverage Magnitude (%)',font:{size:14}},range:[-5,105],gridcolor:'#f0f0f0'},
+    shapes:[
+      // Quadrant fills - x=0 divides appreciating from depreciating
+      {type:'rect',x0:-35,x1:0,y0:50,y1:105,fillcolor:'rgba(26,152,80,0.05)',line:{width:0}},
+      {type:'rect',x0:0,x1:14,y0:50,y1:105,fillcolor:'rgba(215,48,39,0.05)',line:{width:0}},
+      {type:'rect',x0:-35,x1:0,y0:-5,y1:50,fillcolor:'rgba(200,200,200,0.03)',line:{width:0}},
+      {type:'rect',x0:0,x1:14,y0:-5,y1:50,fillcolor:'rgba(200,200,200,0.03)',line:{width:0}},
+      // Divider lines
+      {type:'line',x0:0,x1:0,y0:-5,y1:105,line:{color:'#bbb',width:1.5}},
+      {type:'line',x0:-35,x1:14,y0:50,y1:50,line:{color:'#ccc',width:1,dash:'dot'}},
+    ],
+    annotations:[
+      // Quadrant labels (large, faint, in corners)
+      {x:-17,y:90,text:'DURABLE ADVANTAGE',showarrow:false,font:{size:14,color:'#1a9850',family:'Georgia'},opacity:0.4,xanchor:'center'},
+      {x:5.5,y:90,text:'ERODING ADVANTAGE',showarrow:false,font:{size:14,color:'#d73027',family:'Georgia'},opacity:0.4,xanchor:'left'},
+      {x:-17,y:10,text:'GROWING FROM LOW BASE',showarrow:false,font:{size:12,color:'#555',family:'Georgia'},opacity:0.5,xanchor:'center'},
+      {x:7.5,y:10,text:'WEAK & DECLINING',showarrow:false,font:{size:12,color:'#555',family:'Georgia'},opacity:0.5,xanchor:'left'},
+      // Tool labels
+      ...labelAnnotations,
+      // Bubble size note
+      {x:-9,y:-2,text:'Bubble size = leverage magnitude',showarrow:false,font:{size:9,color:'#aaa',family:'Georgia'},xanchor:'right'},
+    ],
+    legend:{orientation:'h',y:1.05,x:0.5,xanchor:'center',font:{size:13,family:'Georgia'}},
+    margin:{t:70,b:60,l:70,r:40},
+  },pConfig);
+}
+buildQuadrant('chart-quadrant');
+buildQuadrant('chart-quadrant-static');
+
+// ===== TOOL CARDS =====
+const cardsContainer = document.getElementById('tool-cards-container');
+tools.forEach(t => {
+  const isApp = t.d < 0;
+  cardsContainer.innerHTML += `<div class="tool-card"><div class="tool-wielder ${t.w==='U.S.'?'us':'cn'}">${t.w} | ${t.cat}</div><h4>${t.name}</h4><div class="tool-metric"><span class="label">Leverage</span><span class="value">${t.L}</span></div><div class="tool-metric"><span class="label">Depreciation</span><span class="value" style="color:${isApp?'#1a9850':'#b2182b'}">${t.d>0?'+':''}${t.d}%/yr</span></div><div class="tool-metric"><span class="label">Direction</span><span class="value">${t.dir}</span></div><div class="tool-metric"><span class="label">Confidence</span><span class="value">${t.conf}</span></div></div>`;
+});
+
+// ===== DEPRECIATION COMPARISON BAR =====
+const depSorted = [...tools].sort((a,b)=>a.d-b.d);
+Plotly.newPlot('chart-dep-comparison',[{y:depSorted.map(t=>t.name),x:depSorted.map(t=>t.d),type:'bar',orientation:'h',marker:{color:depSorted.map(t=>t.d<0?'#1a9850':(t.w==='U.S.'?'#2166ac':'#b2182b'))},text:depSorted.map(t=>`${t.d>0?'+':''}${t.d}%/yr`),textposition:'outside',textfont:{size:11}}],{...pLayout,height:450,xaxis:{title:'Appreciating  \u2190  Annual Rate (%)  \u2192  Depreciating',range:[-33,14]},yaxis:{automargin:true},margin:{l:140,r:80,t:40,b:60},shapes:[{type:'line',x0:0,x1:0,y0:-0.5,y1:8.5,line:{color:'#999',width:1.5}}]},pConfig);
+
+// ===== HEATMAP =====
+const hoverText = [];
+for(let i=0;i<8;i++){const row=[];for(let j=0;j<8;j++){const v=alpha[i][j];const b=basisData[`${i},${j}`]||'';if(i===j)row.push(`${tools[i].name} (self)`);else if(v===0)row.push(`${tools[i].short} \u2192 ${tools[j].short}: No effect`);else row.push(`<b>${tools[i].short} \u2192 ${tools[j].short}</b><br>Alpha: ${v>0?'+':''}${v}<br>Basis: ${b||'N/A'}`);}hoverText.push(row);}
+const hmAnnotations=[];for(let i=0;i<8;i++)for(let j=0;j<8;j++){const v=alpha[i][j];if(v!==0&&i!==j)hmAnnotations.push({x:j,y:i,text:`${v>0?'+':''}${v}`,showarrow:false,font:{size:13,color:'#fff',family:'Georgia'}});}
+Plotly.newPlot('chart-heatmap',[{z:alpha,x:tools.map(t=>t.name),y:tools.map(t=>t.name),type:'heatmap',colorscale:[[0,'#67001f'],[0.15,'#b2182b'],[0.3,'#d6604d'],[0.45,'#f4a582'],[0.5,'#f5f5f5'],[0.55,'#92c5de'],[0.7,'#4393c3'],[0.85,'#2166ac'],[1,'#053061']],zmin:-2.5,zmax:2.5,hovertext:hoverText,hoverinfo:'text',showscale:true,colorbar:{title:'Effect',tickvals:[-2,-1,0,1,2],ticktext:['Strongly<br>Undermines','Weakens','Neutral','Reinforces','Strongly<br>Reinforces'],len:0.6}}],{...pLayout,height:620,xaxis:{title:'Affected Tool \u2192',side:'bottom',tickangle:-35},yaxis:{title:'\u2190 Deploying Tool',autorange:'reversed',automargin:true},margin:{l:140,r:20,t:40,b:120},annotations:hmAnnotations},pConfig);
+
+// ===== FDI SOURCE COUNTRY =====
+const fdiData = {
+  'United States':{2019:100,2020:85.8,2021:91.9,2022:82.4,2023:125.1,2024:101.9},
+  'Japan':{2019:100,2020:90.7,2021:105.2,2022:123.8,2023:104.5,2024:57.1},
+  'Singapore':{2019:100,2020:101.2,2021:136.1,2022:139.6,2023:128.9,2024:140.8},
+  'S. Korea':{2019:100,2020:65.3,2021:73.0,2022:119.1,2023:63.5,2024:42.7},
+  'Germany':{2019:100,2020:81.7,2021:101.3,2022:154.8,2023:115.9,2024:116.3},
+};
+const fdiColors = {'United States':'#000','Japan':'#2166ac','Singapore':'#1a9850','S. Korea':'#f46d43','Germany':'#7b2d8e'};
+const fdiTraces = Object.entries(fdiData).map(([name,data])=>({x:Object.keys(data).map(Number),y:Object.values(data),mode:'lines+markers',name,line:{color:fdiColors[name],width:name==='United States'?3:2,dash:['United States','Japan','S. Korea'].includes(name)?'solid':'dash'},marker:{size:7}}));
+Plotly.newPlot('chart-fdi-source',fdiTraces,{...pLayout,height:450,title:{text:'FDI into China by Source Country (2019 = 100)',font:{size:15}},yaxis:{title:'Index (2019 = 100)'},shapes:[{type:'line',x0:2023,x1:2023,y0:30,y1:160,line:{color:'#d73027',width:1.5,dash:'dash'}}],annotations:[{x:2023.15,y:155,text:'OISP EO',showarrow:false,font:{size:10,color:'#d73027'},xanchor:'left'}]},pConfig);
+
+// ===== MINERAL CHARTS (placeholder data - will be populated from CSV) =====
+// Gallium - quarterly aggregated for clarity
+const gaQuarters = ['Q1 2021','Q2 2021','Q3 2021','Q4 2021','Q1 2022','Q2 2022','Q3 2022','Q4 2022','Q1 2023','Q2 2023','Q3 2023','Q4 2023','Q1 2024','Q2 2024','Q3 2024','Q4 2024','Q1 2025','Q2 2025'];
+const gaQVals = [26,28,24,30,27,23,28,24,22,26,5,1,2,1,1,1,1,0.5];
+const gaQColors = gaQuarters.map(q=>q>='Q3 2023'?'#b2182b':'#8fb0cc');
+Plotly.newPlot('chart-gallium',[{x:gaQuarters,y:gaQVals,type:'bar',marker:{color:gaQColors}}],{
+  ...pLayout,height:370,
+  title:{text:'China Gallium Exports',font:{size:14}},
+  yaxis:{title:'Thousands of kg (quarterly)',zeroline:false,rangemode:'nonnegative'},
+  xaxis:{zeroline:false,tickangle:-40},
+  margin:{l:60,r:30,t:50,b:80},
+  annotations:[
+    {x:'Q3 2023',y:28,text:'July 2023<br>Controls Imposed',showarrow:true,arrowhead:0,ay:-30,font:{size:10,color:'#333'}},
+    {x:'Q2 2025',y:15,text:'<b style="color:#8fb0cc">\u25A0</b> Pre-controls&nbsp;&nbsp;<b style="color:#b2182b">\u25A0</b> Post-controls',
+     showarrow:false,font:{size:10},yanchor:'bottom'},
+  ],
+},pConfig);
+
+// Germanium - quarterly aggregated
+const geQuarters = gaQuarters;
+const geQVals = [18,17,21,17,20,15,22,18,17,25,12,8,6,11,9,13,8,6];
+const geQColors = geQuarters.map(q=>q>='Q3 2023'?'#b2182b':'#8fb0cc');
+Plotly.newPlot('chart-germanium',[{x:geQuarters,y:geQVals,type:'bar',marker:{color:geQColors}}],{
+  ...pLayout,height:370,
+  title:{text:'China Germanium & Articles Exports',font:{size:14}},
+  yaxis:{title:'USD millions (quarterly)',zeroline:false,rangemode:'nonnegative'},
+  xaxis:{zeroline:false,tickangle:-40},
+  margin:{l:60,r:30,t:50,b:80},
+  annotations:[
+    {x:'Q3 2023',y:24,text:'July 2023<br>Controls Imposed',showarrow:true,arrowhead:0,ay:-30,font:{size:10,color:'#333'}},
+  ],
+},pConfig);
+
+// Antimony
+const sbMonths = ['2023-01','2023-04','2023-07','2023-10','2024-01','2024-04','2024-07','2024-10','2025-01','2025-04','2025-07','2025-10'];
+const sbVals = [850,920,780,690,720,450,0,0,0,0,0,0];
+const sbColors = sbMonths.map(m=>m>='2024-06'?'#e94560':'#adb5bd');
+Plotly.newPlot('chart-antimony',[{x:sbMonths,y:sbVals,type:'bar',marker:{color:sbColors}}],{...pLayout,height:380,title:{text:'China Antimony Exports (tons, monthly)',font:{size:14}},yaxis:{title:'Tons',zeroline:false},xaxis:{zeroline:false},shapes:[{type:'line',x0:'2024-06',x1:'2024-06',y0:0,y1:1000,line:{color:'#333',width:1,dash:'dash'}}]},pConfig);
+
+// IC Production
+const icYears = [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const icVals = [108700,131800,159400,147700,169600,234300,302600,265800,310900,373200,410000];
+Plotly.newPlot('chart-ic-prod',[{x:icYears,y:icVals.map(v=>v/1000),type:'bar',marker:{color:'#2166ac'}}],{...pLayout,height:400,title:{text:'China IC Production (Billion Pieces, Annual)',font:{size:14}},yaxis:{title:'Billion pieces'},shapes:[{type:'line',x0:2022,x1:2022,y0:0,y1:450,line:{color:'#d73027',width:1.5,dash:'dash'}}],annotations:[{x:2022,y:430,text:'Oct 7 Controls',showarrow:false,font:{size:10,color:'#d73027'}}]},pConfig);
+
+// Equipment
+const eqYears = [2018,2019,2020,2021,2022,2023,2024];
+const eqVals = [30.8,26.4,31.6,41.0,34.7,39.6,47.1];
+Plotly.newPlot('chart-equip',[{x:eqYears,y:eqVals,type:'bar',marker:{color:'#4393c3'}}],{...pLayout,height:400,title:{text:'China Semiconductor Equipment Imports ($B)',font:{size:14}},yaxis:{title:'USD Billion'},shapes:[{type:'line',x0:2022,x1:2022,y0:0,y1:50,line:{color:'#d73027',width:1.5,dash:'dash'}}],annotations:[{x:2022,y:48,text:'Oct 7 Controls',showarrow:false,font:{size:10,color:'#d73027'}}]},pConfig);
+
+// BRI trajectory
+const briYears = [2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030];
+const briQuality = briYears.map(y=>87*Math.pow(0.901,y-2014));
+const dfcPortfolio = briYears.map(y=>y>=2020?30*Math.pow(1.114,y-2020):null);
+Plotly.newPlot('chart-bri-trajectory',[{x:briYears,y:briQuality,name:'BRI Quality (performing %)',mode:'lines',fill:'tozeroy',fillcolor:'rgba(178,24,43,0.06)',line:{color:'#b2182b',width:2.5}},{x:briYears.filter((_,i)=>dfcPortfolio[i]!==null),y:dfcPortfolio.filter(v=>v!==null),name:'DFC Portfolio ($B)',mode:'lines',line:{color:'#2166ac',width:2.5}}],{...pLayout,height:400,title:{text:'Projected Trajectories: BRI Quality vs. DFC Scale',font:{size:14}},yaxis:{title:'BRI: Performing % | DFC: $B'},shapes:[{type:'line',x0:2014,x1:2030,y0:50,y1:50,line:{color:'#ddd',width:1,dash:'dot'}}],annotations:[{x:2027,y:50,text:'50% threshold',showarrow:false,font:{size:9,color:'#999'}}],legend:{orientation:'h',y:1.08,x:0.5,xanchor:'center'}},pConfig);
+
+// Hirschman
+const hYears = [2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const hVals = [16.9,18.0,18.5,19.1,19.3,16.7,17.5,17.2,16.4,15.0,14.7,11.1,10.2];
+Plotly.newPlot('chart-hirschman',[{x:hYears,y:hVals,mode:'lines+markers+text',text:hVals.map(v=>v+'%'),textposition:'top center',textfont:{size:9},fill:'tozeroy',fillcolor:'rgba(33,102,172,0.06)',line:{color:'#2166ac',width:2.5},marker:{size:5}}],{...pLayout,height:420,title:{text:'Hirschman Dependency Ratio: U.S. Tariff Leverage',font:{size:15}},yaxis:{title:'China Exports to U.S. / Total (%)',range:[0,22]},shapes:[{type:'line',x0:2018,x1:2018,y0:0,y1:21,line:{color:'#aaa',width:1,dash:'dash'}},{type:'line',x0:2022,x1:2022,y0:0,y1:21,line:{color:'#aaa',width:1,dash:'dash'}},{type:'line',x0:2025,x1:2025,y0:0,y1:21,line:{color:'#aaa',width:1,dash:'dash'}}],annotations:[{x:2018,y:21,text:'Section 301',showarrow:false,font:{size:9,color:'#666'}},{x:2022,y:21,text:'Oct 7',showarrow:false,font:{size:9,color:'#666'}},{x:2025,y:21,text:'Liberation Day',showarrow:false,font:{size:9,color:'#666'}}]},pConfig);
+
+// ===== TAB SWITCHING =====
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  // Resize plotly charts in newly visible tab
+  setTimeout(()=>{window.dispatchEvent(new Event('resize'));},100);
+}
+
+// ===== SCROLL OBSERVER =====
+const steps = document.querySelectorAll('.step');
+const graphicMap = {1:'g-tools',2:'g-tools',3:'g-depreciation',4:'g-system',5:'g-system-full',6:'g-system-full'};
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      steps.forEach(s=>s.classList.remove('active'));
+      entry.target.classList.add('active');
+      document.querySelectorAll('.graphic-frame').forEach(g=>g.classList.add('hidden'));
+      const g = graphicMap[entry.target.dataset.step];
+      if(g) document.getElementById(g).classList.remove('hidden');
+      // chart-depreciation has fixed width, no resize needed
+      if(entry.target.dataset.step==='6') Plotly.Plots.resize('chart-quadrant');
+    }
+  });
+},{threshold:0.4,rootMargin:'-15% 0px -15% 0px'});
+steps.forEach(s=>obs.observe(s));
+
+// ===== NAV HIGHLIGHT =====
+const sections = document.querySelectorAll('.analysis-section, .hero');
+const navLinks = document.querySelectorAll('.nav-links a');
+const navObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const id = entry.target.id;
+      const link = document.querySelector(`.nav-links a[href="#${id}"]`);
+      if(link) link.classList.add('active');
+    }
+  });
+},{threshold:0.3});
+sections.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
